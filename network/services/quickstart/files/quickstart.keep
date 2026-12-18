@@ -6,3 +6,5 @@
 /etc/quickstart/home-launcher.json.bak
 /etc/quickstart/home-launcher.json.damaged
 /etc/quickstart/home-launcher.json.bak.damaged
+# Keep storage registries, task journals and recovery state across sysupgrade.
+/etc/quickstart/
