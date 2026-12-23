@@ -1,3 +1,18 @@
-if [ "$ACTION" = "add" -o "$ACTION" = "remove" ]; then
-    quickstart blockChange
-fi
+#!/bin/sh
+# quickstart-hotplug-fence-v1: acknowledge a block event after earlier events.
+case "$ACTION" in
+    add|remove)
+        quickstart blockChange
+        ;;
+    change)
+        request=/run/quickstart/storage-hotplug-fence.request
+        [ -f "$request" ] && [ ! -L "$request" ] || return 0
+        read -r device floor token < "$request" || return 0
+        [ "$DEVNAME" = "$device" ] || return 0
+        case "$SEQNUM" in ''|*[!0-9]*) return 0 ;; esac
+        case "$floor" in ''|*[!0-9]*) return 0 ;; esac
+        case "$token" in ''|*[!0-9a-f]*) return 0 ;; esac
+        [ "$SEQNUM" -gt "$floor" ] || return 0
+        printf '%s\n' "$token" > /run/quickstart/storage-hotplug-fence.ack
+        ;;
+esac
