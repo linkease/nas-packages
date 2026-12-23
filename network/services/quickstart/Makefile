@@ -10,11 +10,11 @@ include $(TOPDIR)/rules.mk
 PKG_ARCH_quickstart:=$(ARCH)
 
 PKG_NAME:=quickstart
-PKG_VERSION:=0.19.0-rc
+PKG_VERSION:=0.19.1-rc
 PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-binary-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/istoreos/quickstart/releases/download/v$(PKG_VERSION)/
-PKG_HASH:=18934af56db8a72d5d504957e05a0cda6807ba258fa980c108899a46daa98839
+PKG_HASH:=dd2bf7be3002633ad919715b4f79e6f3e65ed5ed2eae9647e84244c75111d43d
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-binary-$(PKG_VERSION)
 
@@ -78,6 +78,8 @@ exit 0
 endef
 
 define Build/Configure
+	# Require the single-binary storage command in the release archive.
+	grep -Fxq 'storage_guard_mode=embedded' $(PKG_BUILD_DIR)/MANIFEST
 endef
 
 define Build/Compile
@@ -86,7 +88,6 @@ endef
 define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/etc/init.d $(1)/etc/uci-defaults $(1)/etc/hotplug.d/block $(1)/etc/config $(1)/usr/libexec/quickstart
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/quickstart.$(PKG_ARCH_quickstart) $(1)/usr/sbin/quickstart
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/quickstart-storage-guard.$(PKG_ARCH_quickstart) $(1)/usr/libexec/quickstart-storage-guard
 	$(INSTALL_BIN) ./files/quickstart.init $(1)/etc/init.d/quickstart
 	$(INSTALL_BIN) ./files/quickstart.uci-default $(1)/etc/uci-defaults/09-quickstart
 	$(INSTALL_BIN) ./files/quickstart.hotplug $(1)/etc/hotplug.d/block/09-quickstart
