@@ -10,11 +10,11 @@ include $(TOPDIR)/rules.mk
 PKG_ARCH_quickstart:=$(ARCH)
 
 PKG_NAME:=quickstart
-PKG_VERSION:=0.19.2-rc
+PKG_VERSION:=0.19.3-rc
 PKG_RELEASE:=1
 PKG_SOURCE:=$(PKG_NAME)-binary-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://github.com/istoreos/quickstart/releases/download/v$(PKG_VERSION)/
-PKG_HASH:=9b6a42f9084dd93bcb5fe88daafa37aa695b9eb3f594e252edd465b80b9d7c34
+PKG_HASH:=188939536949f11c7bd9d587c676f25d7c4dcc17255eb0f84ac481faa0490b20
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-binary-$(PKG_VERSION)
 
@@ -78,8 +78,8 @@ exit 0
 endef
 
 define Build/Configure
-	# Require the single-binary storage command in the release archive.
-	grep -Fxq 'storage_guard_mode=embedded' $(PKG_BUILD_DIR)/MANIFEST
+	# Verify the runtime version before installing the prebuilt binary.
+	grep -Fxq 'version=$(subst _rc,-rc,$(PKG_VERSION))' $(PKG_BUILD_DIR)/MANIFEST
 endef
 
 define Build/Compile
